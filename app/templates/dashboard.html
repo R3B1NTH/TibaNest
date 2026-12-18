@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TibaNest | Pharmacy Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">✚</div>
+            <div>
+                <h2>TibaNest</h2>
+                <small>Pharmacy Management</small>
+            </div>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="active">▦ Dashboard</a>
+            <a href="#inventory">▣ Inventory</a>
+            <a href="#sales">↗ Sales</a>
+            <a href="#patients">♙ Patients</a>
+            <a href="#prescriptions">▤ Prescriptions</a>
+            <a href="#suppliers">♧ Suppliers</a>
+            <a href="#reports">▥ Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#security">⚙ Settings & Security</a>
+            <p>TibaNest v1.0</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to your pharmacy management system.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>System Admin</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <h2>Welcome to TibaNest 👋</h2>
+                <p>Your pharmacy, intelligently managed.</p>
+            </div>
+            <div class="banner-icon">✚</div>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>Total Products</span>
+                <h2 id="products">0</h2>
+                <small>Products in inventory</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Today's Sales</span>
+                <h2 id="sales">KSh 0</h2>
+                <small>Daily revenue</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Low Stock Items</span>
+                <h2 id="stock">0</h2>
+                <small>Require attention</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Prescriptions</span>
+                <h2 id="prescriptions">0</h2>
+                <small>Prescription records</small>
+            </div>
+
+        </section>
+
+        <section class="content-grid">
+
+            <div class="panel" id="inventory">
+                <div class="panel-heading">
+                    <h3>Inventory Overview</h3>
+                    <span class="status">Active</span>
+                </div>
+
+                <div class="empty-state">
+                    <div>▣</div>
+                    <h4>No inventory records yet</h4>
+                    <p>Your medicine inventory will appear here.</p>
+                </div>
+            </div>
+
+            <div class="panel" id="sales">
+                <h3>Sales Overview</h3>
+
+                <div class="empty-state">
+                    <div>↗</div>
+                    <h4>No sales recorded</h4>
+                    <p>Your sales performance will appear here.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="modules">
+
+            <h3>Management Modules</h3>
+
+            <div class="module-grid">
+
+                <a href="#inventory" class="module-card">
+                    <span>▣</span>
+                    <h4>TibaStock</h4>
+                    <p>Manage medicines and inventory.</p>
+                </a>
+
+                <a href="#patients" class="module-card">
+                    <span>♙</span>
+                    <h4>Patients</h4>
+                    <p>Manage patient information.</p>
+                </a>
+
+                <a href="#prescriptions" class="module-card">
+                    <span>▤</span>
+                    <h4>Prescriptions</h4>
+                    <p>Manage prescriptions.</p>
+                </a>
+
+                <a href="#suppliers" class="module-card">
+                    <span>♧</span>
+                    <h4>Suppliers</h4>
+                    <p>Manage supplier records.</p>
+                </a>
+
+                <a href="#reports" class="module-card">
+                    <span>▥</span>
+                    <h4>TibaInsights</h4>
+                    <p>View reports and analytics.</p>
+                </a>
+
+                <a href="#security" class="module-card">
+                    <span>♢</span>
+                    <h4>TibaShield</h4>
+                    <p>Manage system security.</p>
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 TibaNest. Pharmacy Management System.
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+async function loadDashboard() {
+    try {
+        const response = await fetch("/api/summary");
+        const data = await response.json();
+
+        document.getElementById("products").textContent =
+            data.total_products;
+
+        document.getElementById("sales").textContent =
+            "KSh " + Number(data.today_sales).toLocaleString();
+
+        document.getElementById("stock").textContent =
+            data.low_stock;
+
+        document.getElementById("prescriptions").textContent =
+            data.prescriptions;
+
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+    }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

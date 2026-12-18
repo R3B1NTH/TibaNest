@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | TibaNest</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f3f6f6;
+            color: #203a37;
+            font-family: Arial, sans-serif;
+        }
+        .layout { display: flex; min-height: 100vh; }
+        aside {
+            width: 245px;
+            flex-shrink: 0;
+            padding: 28px 18px;
+            background: #103c38;
+            color: white;
+        }
+        .brand { font-size: 24px; font-weight: bold; }
+        .brand small { display: block; color: #a9c9c2; font-size: 11px; margin-top: 6px; }
+        .menu-label { color: #8fb6ad; font-size: 11px; margin: 40px 10px 12px; }
+        nav a {
+            display: block;
+            padding: 13px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #d6e7e2;
+            font-size: 14px;
+        }
+        nav a.active, nav a:hover { background: #245e55; color: white; }
+        .side-bottom { margin-top: 45px; }
+        .side-bottom form button {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #47756d;
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        main { flex: 1; min-width: 0; padding: 32px; }
+        header { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
+        h1 { margin: 0; font-size: 27px; }
+        .muted { color: #7c908b; font-size: 14px; }
+        .user { text-align: right; font-size: 13px; }
+        .welcome {
+            margin-top: 30px;
+            padding: 28px;
+            border-radius: 15px;
+            color: white;
+            background: linear-gradient(110deg, #104f48, #159b83);
+        }
+        .welcome h2 { margin: 0 0 10px; }
+        .welcome p { margin: 0; color: #d6eee8; }
+        .branch {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+            padding: 18px;
+            background: white;
+            border: 1px solid #e4ece9;
+            border-radius: 12px;
+        }
+        select {
+            padding: 10px;
+            border: 1px solid #dce7e4;
+            border-radius: 8px;
+            background: white;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 22px;
+        }
+        .card {
+            padding: 23px;
+            background: white;
+            border: 1px solid #e9efed;
+            border-radius: 12px;
+        }
+        .card h3 { margin: 0 0 12px; font-size: 15px; }
+        .card p { color: #82938f; font-size: 13px; line-height: 1.6; }
+        .section-title { margin-top: 32px; }
+        .notice {
+            margin-top: 18px;
+            padding: 22px;
+            background: white;
+            border-radius: 12px;
+            color: #718580;
+            line-height: 1.6;
+        }
+        @media(max-width: 850px) {
+            .layout { display: block; }
+            aside { width: 100%; }
+            nav { display: flex; flex-wrap: wrap; }
+            nav a { padding: 10px; }
+            .cards { grid-template-columns: repeat(2, 1fr); }
+            main { padding: 20px; }
+        }
+        @media(max-width: 520px) {
+            .cards { grid-template-columns: 1fr; }
+            header { align-items: flex-start; flex-direction: column; }
+            .user { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside>
+        <div class="brand">✚ TibaNest
+            <small>PHARMACY MANAGEMENT</small>
+        </div>
+
+        <div class="menu-label">WORKSPACE</div>
+        <nav>
+            <a class="active" href="{{ url_for('dashboard.index') }}">▦ Dashboard</a>
+            <a href="#" title="Coming in the next development stage">▣ TibaStock</a>
+            <a href="#" title="Coming in the next development stage">↗ Sales & Billing</a>
+            <a href="#" title="Coming in the next development stage">♙ Patients</a>
+            <a href="#" title="Coming in the next development stage">▤ Prescriptions</a>
+            <a href="#" title="Coming in the next development stage">♧ Suppliers</a>
+            <a href="#" title="Coming in the next development stage">▥ TibaInsights</a>
+            <a href="#" title="Coming in the next development stage">♢ TibaShield</a>
+        </nav>
+
+        <div class="side-bottom">
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Sign out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1>Dashboard</h1>
+                <p class="muted">Your pharmacy business at a glance.</p>
+            </div>
+            <div class="user">
+                <strong>{{ current_user.full_name }}</strong>
+                <div class="muted">{{ selected_role or 'No branch assigned' }}</div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <h2>Welcome to TibaNest 👋</h2>
+            <p>Your pharmacy, intelligently managed.</p>
+        </section>
+
+        <section class="branch">
+            <div>
+                <strong>Current branch</strong>
+                <div class="muted">
+                    {% if selected_branch %}
+                        {{ selected_branch.business.name }}
+                    {% else %}
+                        No branch assigned
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if branches %}
+                <form method="GET">
+                    <select name="branch" onchange="this.form.submit()">
+                        {% for branch in branches %}
+                            <option value="{{ branch.id }}"
+                                {% if selected_branch and selected_branch.id == branch.id %}selected{% endif %}>
+                                {{ branch.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+            {% endif %}
+        </section>
+
+        <h2 class="section-title">Management modules</h2>
+
+        <section class="cards">
+            <article class="card">
+                <h3>▣ TibaStock</h3>
+                <p>Medicine inventory, stock levels, batches and expiry management.</p>
+            </article>
+            <article class="card">
+                <h3>↗ Sales & Billing</h3>
+                <p>Sales transactions, billing, payments and receipts.</p>
+            </article>
+            <article class="card">
+                <h3>♙ Patients</h3>
+                <p>Patient profiles and relevant pharmacy records.</p>
+            </article>
+            <article class="card">
+                <h3>▤ Prescriptions</h3>
+                <p>Prescription records and dispensing workflows.</p>
+            </article>
+            <article class="card">
+                <h3>♧ Suppliers</h3>
+                <p>Supplier records and purchasing management.</p>
+            </article>
+            <article class="card">
+                <h3>▥ TibaInsights</h3>
+                <p>Business performance and branch reports.</p>
+            </article>
+            <article class="card">
+                <h3>♢ TibaShield</h3>
+                <p>Security events, access controls and audit records.</p>
+            </article>
+        </section>
+
+        <div class="notice">
+            <strong>Your workspace is ready.</strong><br>
+            The modules will become operational as we implement their database
+            and business workflows. No sample sales or stock figures are being
+            displayed as real data.
+        </div>
+    </main>
+</div>
+</body> 
+</html>
